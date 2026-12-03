@@ -91,6 +91,17 @@ h2{font-size:16px;margin:18px 0 8px}
 .chip{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:16px;padding:5px 12px;font-size:13px;cursor:pointer}
 .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .chiphide{display:none!important}
+.card.wide{grid-column:1/-1}
+#g-strom,#g-schw{grid-auto-flow:row dense}
+@media (min-width:760px){.card.lern{grid-column:span 2}}
+.lern .ls{margin:8px 0}.lern .lh{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--acc);margin-bottom:3px}
+.lern p{margin:0;font-size:14px;line-height:1.45}.lern pre,.lern .lf{font-family:Consolas,"Courier New",monospace;font-size:13px;white-space:pre-wrap;margin:0;background:var(--acc2);border-radius:6px;padding:6px 8px}
+.lern .lf{font-size:15px;font-weight:600}.lern table.lv td{text-align:left;font-size:13px;padding:4px 6px}.lern table.lv td:first-child{white-space:nowrap;font-weight:600;width:1%}
+.lern details{margin-top:6px}.lern summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:13.5px}.lern details pre{margin-top:6px}
+.merk{margin-top:10px;background:#fff4e8;color:#8a4a0e;border-left:4px solid #ef7d1f;border-radius:6px;padding:7px 10px;font-weight:600;font-size:14px}
+.wis ul{margin:4px 0 8px;padding-left:20px;font-size:14px;line-height:1.5}.wis h4{margin:10px 0 4px;font-size:14px}.wis table{margin:6px 0 8px}.wis td{text-align:left}
+svg.sym{fill:none;stroke:currentColor;stroke-width:1.8;vertical-align:middle}
+@media (prefers-color-scheme:dark){.merk{background:#3a2a17;color:#f5c48a}}
 .gshide{display:none!important}
 body.gsmode main>section[data-title]{display:block!important}
 body.gsmode main>section[data-title]::before{content:attr(data-title);display:block;font-weight:700;font-size:15px;color:var(--acc);margin:14px 0 8px}
@@ -105,10 +116,12 @@ body.gsmode .chiphide:not(.gshide){display:block!important}
   <nav id="tabs">
     <button data-t="conv" class="on">Umrechner</button>
     <button data-t="mech">Mechanik</button>
+    <button data-t="strom">Strömungslehre <span class="badge">neu</span></button>
     <button data-t="masch">Maschinenelemente <span class="badge">neu</span></button>
     <button data-t="tol">Toleranzen <span class="badge">neu</span></button>
     <button data-t="werk">Werkstoffe <span class="badge">neu</span></button>
     <button data-t="fert">Fertigung <span class="badge">neu</span></button>
+    <button data-t="schw">Schweisstechnik <span class="badge">neu</span></button>
     <button data-t="kaelte">Kältetechnik</button>
     <button data-t="calc">Berechnungen</button>
     <button data-t="tab">Tabellen</button>
@@ -124,17 +137,19 @@ body.gsmode .chiphide:not(.gshide){display:block!important}
   <input class="gsearch" id="gsearch" placeholder="🔍 Ganze Bibliothek durchsuchen … (z. B. Passung, Knickung, Passfeder, Drehzahl)">
   <section id="p-conv"></section>
   <section id="p-mech" class="hide" data-title="Mechanik"><input class="search" placeholder="Formel suchen … (z. B. Biegung, Masse, Rohr)" data-for="mech"><div class="grid" id="g-mech"></div></section>
+  <section id="p-strom" class="hide" data-title="Strömungslehre"><input class="search" placeholder="Suchen … (z. B. Bernoulli, Reynolds, Pumpe, Druckverlust)" data-for="strom"><div class="grid" id="g-strom"></div></section>
   <section id="p-masch" class="hide" data-title="Maschinenelemente"><input class="search" placeholder="Suchen … (z. B. Lager, Passfeder, Zahnrad, Feder)" data-for="masch"><div class="grid" id="g-masch"></div></section>
   <section id="p-tol" class="hide" data-title="Toleranzen"><div class="grid" id="g-tol"></div></section>
   <section id="p-werk" class="hide" data-title="Werkstoffe"><div class="grid" id="g-werk"></div></section>
   <section id="p-fert" class="hide" data-title="Fertigung"><input class="search" placeholder="Suchen … (z. B. Drehen, Biegen, Kehlnaht)" data-for="fert"><div class="grid" id="g-fert"></div></section>
+  <section id="p-schw" class="hide" data-title="Schweisstechnik"><input class="search" placeholder="Suchen … (z. B. Kehlnaht, ISO 5817, Symbole, Vorwärmen)" data-for="schw"><div class="grid" id="g-schw"></div></section>
   <section id="p-kaelte" class="hide" data-title="Kältetechnik"><input class="search" placeholder="Suchen … (z. B. COP, Taupunkt, Überhitzung)" data-for="kaelte"><div class="grid" id="g-kaelte"></div></section>
   <section id="p-calc" class="hide" data-title="Berechnungen"><div class="grid" id="g-calc"></div></section>
   <section id="p-tab" class="hide"></section>
 </main>
 <script src="wtdata.js"></script>
 <script src="wt.js"></script>
-<script src="gewinde.js"></script><script src="buch.js"></script>
+<script src="gewinde.js"></script><script src="buch.js"></script><script src="strom.js"></script>
 <script>
 "use strict";
 /* ============ EINHEITEN ============ */
@@ -766,13 +781,13 @@ function buildTables(){
    tbl(["Grösse","Wert"],[["Erdbeschleunigung g","9,80665 m/s²"],["Normluftdruck","1013,25 hPa"],["Absoluter Nullpunkt","−273,15 °C"],["Dichte Luft 20 °C","1,204 kg/m³"],["c_p Luft","1,005 kJ/(kg·K)"],["c_p Wasser 20 °C","4,182 kJ/(kg·K)"],["Verdampfungsenthalpie Wasser 100 °C","2257 kJ/kg"],["Schmelzwärme Eis","334 kJ/kg"],["1 Kältetonne (TR)","3,517 kW"]]));
 }
 
-const TABS=["conv","mech","masch","tol","werk","fert","kaelte","calc","tab"];
-buchInit();
+const TABS=["conv","mech","strom","masch","tol","werk","fert","schw","kaelte","calc","tab"];
+buchInit();stromInit();
 /* ============ INIT ============ */
 document.getElementById("g-mech").append(gwCard());F.mech.forEach(d=>document.getElementById("g-mech").append(card(d)));
 const gk=document.getElementById("g-kaelte");gk.append(refCard());gk.append(glyCard());F.kaelte.forEach(d=>gk.append(card(d)));
 {const gc=document.getElementById("g-calc");const hc=hxCard();gc.append(hc);addPdfBar(hc);const dc=dpCard();gc.append(dc);addPdfBar(dc);const vc=ventCard();gc.append(vc);addPdfBar(vc);const wc=windCard();gc.append(wc);addPdfBar(wc);}
-buildConv();buildTables();buchBuild();
+buildConv();buildTables();buchBuild();stromBuild();
 document.querySelectorAll(".search").forEach(s=>s.addEventListener("input",()=>{const q=s.value.toLowerCase().trim();
   document.querySelectorAll("#g-"+s.dataset.for+" .card").forEach(c=>c.classList.toggle("hide",q&&!q.split(/\s+/).every(w=>c.dataset.s.includes(w))))}));
 function show(t){document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
