@@ -40,7 +40,7 @@ nav{display:flex;gap:2px;overflow-x:auto}
 nav button{background:none;border:0;color:#cfe0f5;padding:10px 14px;font-size:14px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
 nav button.on{color:#fff;border-bottom-color:#7fb8ff;font-weight:600}
 main{max-width:1100px;margin:0 auto;padding:14px}
-.search{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font-size:15px;margin-bottom:12px}
+.search{text-align:left;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font-size:15px;margin-bottom:12px}
 .wide{grid-column:1/-1}
 .pdfbar{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
 .pdfin{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px}
@@ -85,6 +85,17 @@ td:first-child,th:first-child{text-align:left}
 h2{font-size:16px;margin:18px 0 8px}
 .hint{font-size:12.5px;color:var(--mut);margin:4px 0 12px}
 .hide{display:none!important}
+.badge{display:inline-block;font-size:9.5px;font-weight:700;background:#ef7d1f;color:#fff;border-radius:8px;padding:1px 5px;margin-left:3px;vertical-align:2px;letter-spacing:.3px}
+.gsearch{text-align:left;width:100%;padding:11px 14px;border:1.5px solid var(--acc);border-radius:10px;background:var(--card);color:var(--fg);font-size:15px;margin:0 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:16px;padding:5px 12px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chiphide{display:none!important}
+.gshide{display:none!important}
+body.gsmode main>section[data-title]{display:block!important}
+body.gsmode main>section[data-title]::before{content:attr(data-title);display:block;font-weight:700;font-size:15px;color:var(--acc);margin:14px 0 8px}
+body.gsmode main>section.gsempty,body.gsmode #p-conv,body.gsmode #p-tab,body.gsmode .search,body.gsmode .chips,body.gsmode main>section>:not(.grid):not(.search):not(.chips){display:none!important}
+body.gsmode .chiphide:not(.gshide){display:block!important}
 @media (max-width:600px){header h1 span{display:none}.row{grid-template-columns:minmax(0,1fr) 92px 84px}.conv{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.preset{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -94,6 +105,10 @@ h2{font-size:16px;margin:18px 0 8px}
   <nav id="tabs">
     <button data-t="conv" class="on">Umrechner</button>
     <button data-t="mech">Mechanik</button>
+    <button data-t="masch">Maschinenelemente <span class="badge">neu</span></button>
+    <button data-t="tol">Toleranzen <span class="badge">neu</span></button>
+    <button data-t="werk">Werkstoffe <span class="badge">neu</span></button>
+    <button data-t="fert">Fertigung <span class="badge">neu</span></button>
     <button data-t="kaelte">Kältetechnik</button>
     <button data-t="calc">Berechnungen</button>
     <button data-t="tab">Tabellen</button>
@@ -106,15 +121,20 @@ h2{font-size:16px;margin:18px 0 8px}
 <div id="toast"></div>
 <main>
   <div id="updslot"></div>
+  <input class="gsearch" id="gsearch" placeholder="🔍 Ganze Bibliothek durchsuchen … (z. B. Passung, Knickung, Passfeder, Drehzahl)">
   <section id="p-conv"></section>
-  <section id="p-mech" class="hide"><input class="search" placeholder="Formel suchen … (z. B. Biegung, Masse, Rohr)" data-for="mech"><div class="grid" id="g-mech"></div></section>
-  <section id="p-kaelte" class="hide"><input class="search" placeholder="Suchen … (z. B. COP, Taupunkt, Überhitzung)" data-for="kaelte"><div class="grid" id="g-kaelte"></div></section>
-  <section id="p-calc" class="hide"><div class="grid" id="g-calc"></div></section>
+  <section id="p-mech" class="hide" data-title="Mechanik"><input class="search" placeholder="Formel suchen … (z. B. Biegung, Masse, Rohr)" data-for="mech"><div class="grid" id="g-mech"></div></section>
+  <section id="p-masch" class="hide" data-title="Maschinenelemente"><input class="search" placeholder="Suchen … (z. B. Lager, Passfeder, Zahnrad, Feder)" data-for="masch"><div class="grid" id="g-masch"></div></section>
+  <section id="p-tol" class="hide" data-title="Toleranzen"><div class="grid" id="g-tol"></div></section>
+  <section id="p-werk" class="hide" data-title="Werkstoffe"><div class="grid" id="g-werk"></div></section>
+  <section id="p-fert" class="hide" data-title="Fertigung"><input class="search" placeholder="Suchen … (z. B. Drehen, Biegen, Kehlnaht)" data-for="fert"><div class="grid" id="g-fert"></div></section>
+  <section id="p-kaelte" class="hide" data-title="Kältetechnik"><input class="search" placeholder="Suchen … (z. B. COP, Taupunkt, Überhitzung)" data-for="kaelte"><div class="grid" id="g-kaelte"></div></section>
+  <section id="p-calc" class="hide" data-title="Berechnungen"><div class="grid" id="g-calc"></div></section>
   <section id="p-tab" class="hide"></section>
 </main>
 <script src="wtdata.js"></script>
 <script src="wt.js"></script>
-<script src="gewinde.js"></script>
+<script src="gewinde.js"></script><script src="buch.js"></script>
 <script>
 "use strict";
 /* ============ EINHEITEN ============ */
@@ -746,12 +766,13 @@ function buildTables(){
    tbl(["Grösse","Wert"],[["Erdbeschleunigung g","9,80665 m/s²"],["Normluftdruck","1013,25 hPa"],["Absoluter Nullpunkt","−273,15 °C"],["Dichte Luft 20 °C","1,204 kg/m³"],["c_p Luft","1,005 kJ/(kg·K)"],["c_p Wasser 20 °C","4,182 kJ/(kg·K)"],["Verdampfungsenthalpie Wasser 100 °C","2257 kJ/kg"],["Schmelzwärme Eis","334 kJ/kg"],["1 Kältetonne (TR)","3,517 kW"]]));
 }
 
-const TABS=["conv","mech","kaelte","calc","tab"];
+const TABS=["conv","mech","masch","tol","werk","fert","kaelte","calc","tab"];
+buchInit();
 /* ============ INIT ============ */
 document.getElementById("g-mech").append(gwCard());F.mech.forEach(d=>document.getElementById("g-mech").append(card(d)));
 const gk=document.getElementById("g-kaelte");gk.append(refCard());gk.append(glyCard());F.kaelte.forEach(d=>gk.append(card(d)));
 {const gc=document.getElementById("g-calc");const hc=hxCard();gc.append(hc);addPdfBar(hc);const dc=dpCard();gc.append(dc);addPdfBar(dc);const vc=ventCard();gc.append(vc);addPdfBar(vc);const wc=windCard();gc.append(wc);addPdfBar(wc);}
-buildConv();buildTables();
+buildConv();buildTables();buchBuild();
 document.querySelectorAll(".search").forEach(s=>s.addEventListener("input",()=>{const q=s.value.toLowerCase().trim();
   document.querySelectorAll("#g-"+s.dataset.for+" .card").forEach(c=>c.classList.toggle("hide",q&&!q.split(/\s+/).every(w=>c.dataset.s.includes(w))))}));
 function show(t){document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
